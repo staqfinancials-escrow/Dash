@@ -1,0 +1,118 @@
+.wrapper {
+  margin: 0;
+}
+
+.caption {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.svgWrap {
+  position: relative;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.gridline {
+  stroke: var(--gridline);
+  stroke-width: 1;
+}
+
+.axisLabel {
+  font-size: 9px;
+  fill: var(--ink-muted);
+}
+
+.targetLine {
+  stroke: var(--baseline);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.targetLabel {
+  font-size: 9px;
+  fill: var(--ink-secondary);
+}
+
+.line {
+  stroke: var(--series-1);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.endMarker {
+  fill: var(--series-1);
+  stroke: var(--chart-surface);
+  stroke-width: 2;
+}
+
+.endLabel {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--ink-primary);
+}
+
+.crosshair {
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+}
+
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, -115%);
+  background: var(--ink-primary);
+  color: var(--chart-surface);
+  border-radius: 6px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.75rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tooltipMonth {
+  opacity: 0.75;
+}
+
+.tooltipValue {
+  font-weight: 700;
+}
+
+.tableDetails {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.tableDetails summary {
+  cursor: pointer;
+  color: var(--ink-secondary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.2rem 0.5rem;
+  border-bottom: 1px solid var(--gridline);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

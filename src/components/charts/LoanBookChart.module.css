@@ -1,0 +1,101 @@
+.wrapper {
+  margin: 0;
+}
+
+.caption {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.svgWrap {
+  position: relative;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.row:focus {
+  outline: none;
+}
+
+.rowLabel {
+  font-size: 10px;
+  fill: var(--ink-secondary);
+}
+
+.bar {
+  fill: var(--series-1);
+}
+
+.barHovered {
+  fill: var(--series-1);
+  filter: brightness(1.15);
+}
+
+.valueLabel {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--ink-primary);
+}
+
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, -110%);
+  background: var(--ink-primary);
+  color: var(--chart-surface);
+  border-radius: 6px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.75rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tooltipTitle {
+  opacity: 0.75;
+}
+
+.tooltipValue {
+  font-weight: 700;
+}
+
+.tooltipMeta {
+  opacity: 0.85;
+}
+
+.tableDetails {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.tableDetails summary {
+  cursor: pointer;
+  color: var(--ink-secondary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.2rem 0.5rem;
+  border-bottom: 1px solid var(--gridline);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

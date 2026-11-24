@@ -25,6 +25,16 @@ export const AREA_LABELS: Record<string, string> = {
   portfolio_strength: "Portfolio strength",
 };
 
+/** Which feed tab backs each area's monthly trends, and which columns to expect in it. */
+export const AREA_FEED_TABS: Record<(typeof AREA_ORDER)[number], { feedTab: string; metrics: readonly string[] }> = {
+  sales: { feedTab: "sales", metrics: ["disbursements", "conversion_rate", "new_customers"] },
+  finance: { feedTab: "finance", metrics: ["revenue", "cost_to_income_ratio", "liquidity_buffer"] },
+  customer_experience: { feedTab: "cx", metrics: ["customer_satisfaction", "nps", "complaint_resolution_time"] },
+  social_media: { feedTab: "social", metrics: ["engagement_rate", "leads_from_social", "positive_sentiment"] },
+  risk_acceptance: { feedTab: "risk", metrics: ["criteria_pass_rate", "policy_override_rate", "incomplete_kyc_rate"] },
+  portfolio_strength: { feedTab: "portfolio", metrics: ["par30", "npl_ratio", "collection_efficiency"] },
+};
+
 export const METRIC_LABELS: Record<string, string> = {
   disbursements: "Disbursements",
   conversion_rate: "Application-to-disbursement conversion",

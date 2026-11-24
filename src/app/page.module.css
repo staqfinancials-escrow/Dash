@@ -43,13 +43,36 @@
   border: 1px solid transparent;
 }
 
+.countTile-critical {
+  color: var(--status-critical);
+  background: rgba(208, 59, 59, 0.1);
+  border-color: rgba(208, 59, 59, 0.3);
+}
+
+.countTile-warn {
+  color: #92600c;
+  background: rgba(250, 178, 25, 0.16);
+  border-color: rgba(250, 178, 25, 0.4);
+}
+
+.countTile-ok {
+  color: var(--status-good);
+  background: rgba(12, 163, 12, 0.1);
+  border-color: rgba(12, 163, 12, 0.3);
+}
+
 .countNumber {
   font-size: 2rem;
   font-weight: 700;
 }
 
+.tableScroll {
+  overflow-x: auto;
+}
+
 .table {
   width: 100%;
+  min-width: 640px;
   border-collapse: collapse;
   font-size: 0.9rem;
 }
@@ -59,35 +82,6 @@
   text-align: left;
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid rgba(128, 128, 128, 0.25);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.chip-critical {
-  color: #9b1c1c;
-  background: rgba(220, 38, 38, 0.12);
-  border-color: rgba(220, 38, 38, 0.35);
-}
-
-.chip-warn {
-  color: #92600c;
-  background: rgba(217, 119, 6, 0.14);
-  border-color: rgba(217, 119, 6, 0.35);
-}
-
-.chip-ok {
-  color: #166534;
-  background: rgba(22, 163, 74, 0.12);
-  border-color: rgba(22, 163, 74, 0.35);
 }
 
 .areaGrid {
@@ -131,4 +125,10 @@
 .tileMeta {
   font-size: 0.8rem;
   opacity: 0.8;
+}
+
+.chartSlot {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--gridline);
 }

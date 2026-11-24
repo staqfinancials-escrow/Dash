@@ -12,6 +12,7 @@ export interface ScorecardRow {
   tolerance_pct: string;
   owner: string;
   as_of: string;
+  [key: string]: string;
 }
 
 export interface RowError {
@@ -27,7 +28,7 @@ function isDirection(value: string): value is Direction {
   return (DIRECTIONS as string[]).includes(value);
 }
 
-function parseNumber(value: string): number | null {
+export function parseNumber(value: string): number | null {
   if (value === undefined || value.trim() === "") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
@@ -39,7 +40,7 @@ function parseNumber(value: string): number | null {
  * reported as an error and left out of the metrics rather than drawn with a
  * guessed or zeroed value.
  */
-export function parseScorecardRows(rows: ScorecardRow[]): {
+export function parseScorecardRows(rows: Record<string, string>[]): {
   metrics: Metric[];
   errors: RowError[];
 } {

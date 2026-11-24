@@ -1,31 +1,20 @@
-import { getScorecard } from "@/lib/data";
+import { getDashboardData } from "@/lib/data";
 import { AREA_LABELS, AREA_ORDER, METRIC_LABELS } from "@/lib/packs/lending";
 import { areaTakeaway, buildHeadline, formatChange, formatMetricValue } from "@/lib/format";
-import { buildAttentionList, computeStatus, type MetricStatus, type Status } from "@/lib/status";
+import { buildAttentionList, computeStatus, type MetricStatus } from "@/lib/status";
+import type { FeedSeries } from "@/lib/feed";
+import type { CriteriaBreach } from "@/lib/criteria";
+import type { LoanBucket } from "@/lib/buckets";
+import { StatusChip } from "@/components/StatusChip";
+import { TrendChart } from "@/components/charts/TrendChart";
+import { LoanBookChart } from "@/components/charts/LoanBookChart";
+import { CriteriaTable } from "@/components/CriteriaTable";
 import styles from "./page.module.css";
 
-const STATUS_LABEL: Record<Status, string> = {
-  critical: "Critical",
-  warn: "On watch",
-  ok: "On track",
-};
-
-const STATUS_ICON: Record<Status, string> = {
-  critical: "✕",
-  warn: "●",
-  ok: "✓",
-};
-
-function StatusChip({ status }: { status: Status }) {
-  return (
-    <span className={`${styles.chip} ${styles[`chip-${status}`]}`}>
-      <span aria-hidden="true">{STATUS_ICON[status]}</span> {STATUS_LABEL[status]}
-    </span>
-  );
-}
+const MAX_CHARTS_PER_AREA = 2;
 
 export default async function Home() {
-  const { metrics, errors, source } = await getScorecard();
+  const { metrics, feeds, criteria, buckets, errors, source } = await getDashboardData();
   const allStatuses = metrics.map(computeStatus);
   const attention = buildAttentionList(metrics);
 
@@ -48,13 +37,12 @@ export default async function Home() {
       {errors.length > 0 && (
         <div className={styles.errorBanner}>
           <p>
-            ⚠ {errors.length} row{errors.length === 1 ? "" : "s"} in the scorecard could not be read and
-            are left out below:
+            ⚠ {errors.length} row{errors.length === 1 ? "" : "s"} could not be read and are left out below:
           </p>
           <ul>
-            {errors.map((e) => (
-              <li key={`${e.row}-${e.field}`}>
-                Row {e.row}, {e.field}: &quot;{e.value}&quot; ({e.reason})
+            {errors.map((e, i) => (
+              <li key={i}>
+                {e.tab}, row {e.row}, {e.field}: &quot;{e.value}&quot; ({e.reason})
               </li>
             ))}
           </ul>
@@ -64,15 +52,15 @@ export default async function Home() {
       <p className={styles.headline}>{buildHeadline(attention, counts)}</p>
 
       <div className={styles.counts}>
-        <div className={`${styles.countTile} ${styles["chip-critical"]}`}>
+        <div className={`${styles.countTile} ${styles["countTile-critical"]}`}>
           <span className={styles.countNumber}>{counts.critical}</span>
           <span>Critical</span>
         </div>
-        <div className={`${styles.countTile} ${styles["chip-warn"]}`}>
+        <div className={`${styles.countTile} ${styles["countTile-warn"]}`}>
           <span className={styles.countNumber}>{counts.warn}</span>
           <span>On watch</span>
         </div>
-        <div className={`${styles.countTile} ${styles["chip-ok"]}`}>
+        <div className={`${styles.countTile} ${styles["countTile-ok"]}`}>
           <span className={styles.countNumber}>{counts.ok}</span>
           <span>On track</span>
         </div>
@@ -83,36 +71,38 @@ export default async function Home() {
         {attention.length === 0 ? (
           <p>Nothing needs attention right now.</p>
         ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Status</th>
-                <th>Metric</th>
-                <th>Area</th>
-                <th>Value</th>
-                <th>Target</th>
-                <th>Change vs last month</th>
-                <th>Owner</th>
-              </tr>
-            </thead>
-            <tbody>
-              {attention.map((m) => (
-                <tr key={`${m.area}-${m.metric}`}>
-                  <td>
-                    <StatusChip status={m.status} />
-                  </td>
-                  <td>
-                    <a href={`#${m.area}`}>{METRIC_LABELS[m.metric] ?? m.metric}</a>
-                  </td>
-                  <td>{AREA_LABELS[m.area] ?? m.area}</td>
-                  <td>{formatMetricValue(m.unit, m.current)}</td>
-                  <td>{formatMetricValue(m.unit, m.target)}</td>
-                  <td>{formatChange(m)}</td>
-                  <td>{m.owner}</td>
+          <div className={styles.tableScroll}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Metric</th>
+                  <th>Area</th>
+                  <th>Value</th>
+                  <th>Target</th>
+                  <th>Change vs last month</th>
+                  <th>Owner</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {attention.map((m) => (
+                  <tr key={`${m.area}-${m.metric}`}>
+                    <td>
+                      <StatusChip status={m.status} />
+                    </td>
+                    <td>
+                      <a href={`#${m.area}`}>{METRIC_LABELS[m.metric] ?? m.metric}</a>
+                    </td>
+                    <td>{AREA_LABELS[m.area] ?? m.area}</td>
+                    <td>{formatMetricValue(m.unit, m.current)}</td>
+                    <td>{formatMetricValue(m.unit, m.target)}</td>
+                    <td>{formatChange(m)}</td>
+                    <td>{m.owner}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
@@ -122,7 +112,16 @@ export default async function Home() {
           {AREA_ORDER.map((areaId) => {
             const areaMetrics = allStatuses.filter((m) => m.area === areaId);
             if (areaMetrics.length === 0) return null;
-            return <AreaCard key={areaId} id={areaId} metrics={areaMetrics} />;
+            return (
+              <AreaCard
+                key={areaId}
+                id={areaId}
+                metrics={areaMetrics}
+                feed={feeds[areaId]}
+                criteria={areaId === "risk_acceptance" ? criteria : undefined}
+                buckets={areaId === "portfolio_strength" ? buckets : undefined}
+              />
+            );
           })}
         </div>
       </section>
@@ -130,7 +129,25 @@ export default async function Home() {
   );
 }
 
-function AreaCard({ id, metrics }: { id: string; metrics: MetricStatus[] }) {
+function AreaCard({
+  id,
+  metrics,
+  feed,
+  criteria,
+  buckets,
+}: {
+  id: string;
+  metrics: MetricStatus[];
+  feed: FeedSeries | undefined;
+  criteria?: CriteriaBreach[];
+  buckets?: LoanBucket[];
+}) {
+  // Exceptions first: only chart the metrics that need a human, worst first.
+  const chartMetrics = metrics
+    .filter((m) => m.status !== "ok")
+    .sort((a, b) => b.gapPct - a.gapPct)
+    .slice(0, MAX_CHARTS_PER_AREA);
+
   return (
     <article id={id} className={styles.areaCard}>
       <h3>{AREA_LABELS[id] ?? id}</h3>
@@ -147,6 +164,32 @@ function AreaCard({ id, metrics }: { id: string; metrics: MetricStatus[] }) {
           </li>
         ))}
       </ul>
+
+      {feed &&
+        chartMetrics.map((m) => (
+          <div key={m.metric} className={styles.chartSlot}>
+            <TrendChart
+              label={METRIC_LABELS[m.metric] ?? m.metric}
+              unit={m.unit}
+              months={feed.months}
+              values={feed.series[m.metric] ?? []}
+              target={m.target}
+              direction={m.direction}
+            />
+          </div>
+        ))}
+
+      {criteria && criteria.length > 0 && (
+        <div className={styles.chartSlot}>
+          <CriteriaTable criteria={criteria} />
+        </div>
+      )}
+
+      {buckets && buckets.length > 0 && (
+        <div className={styles.chartSlot}>
+          <LoanBookChart buckets={buckets} />
+        </div>
+      )}
     </article>
   );
 }

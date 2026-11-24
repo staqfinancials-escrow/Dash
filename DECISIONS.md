@@ -2,6 +2,34 @@
 
 Short entries for significant choices and why. Newest first.
 
+## 2026-11-24 — Charts are hand-rolled SVG, not Recharts
+
+M0's decision log guessed at Recharts/visx. For M2 the dataviz skill's method
+(one hue, thin 2px lines, a dashed target reference line, a crosshair tooltip,
+a table-view twin) was simple enough to build directly as SVG + a small amount
+of React state, and it keeps the status/chart colors on the exact validated
+palette (`references/palette.md`: good `#0ca30c`, warning `#fab219`, critical
+`#d03b3b`) without fighting a library's own theming. Revisit if later charts
+need real axes/zoom/pan that are cheaper via a library.
+
+## 2026-11-24 — Sheet columns are mapped by header name, not position
+
+M1 read the scorecard tab by a fixed column range (A:J). M2 needed the same
+for six more tabs, so `lib/sheets.ts` now reads each tab's own header row and
+maps columns by name (`lib/sample-data.ts` already did this via `csv-parse`'s
+`columns: true`). This is the actual "column mapping" section 4 asks for: a
+customer can reorder columns without breaking the read. Renamed columns or a
+genuinely missing one still surface as a validation error, not a silent
+misread.
+
+## 2026-11-24 — Exceptions-first charting: only non-ok metrics get a chart
+
+Per principle 1 and section 3 ("one or two charts" per area), each area shows
+a trend chart only for its critical/on-watch metrics, worst gap first, capped
+at two. An area with everything on track shows its tiles and no chart. This
+also keeps each area card's size roughly bounded regardless of how many
+metrics a future pack adds to an area.
+
 ## 2026-11-24 — M1 reads the sheet via a service account, not OAuth
 
 Section 10 requires a read-only Google scope; section 8 schedules per-user OAuth
