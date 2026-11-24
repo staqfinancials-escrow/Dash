@@ -2,6 +2,19 @@
 
 Short entries for significant choices and why. Newest first.
 
+## 2026-11-24 — M1 reads the sheet via a service account, not OAuth
+
+Section 10 requires a read-only Google scope; section 8 schedules per-user OAuth
+sign-in as M4 (accounts, tenancy). For a single customer with no sign-up yet,
+a Google service account that the founder shares their sheet with (Viewer)
+gets a working connector now without building the OAuth consent flow early.
+`GOOGLE_SERVICE_ACCOUNT_EMAIL` / `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` /
+`GOOGLE_SHEET_ID` (see `.env.example`) switch the app from `sample-data/` to
+the real sheet; unset, it falls back to sample data so the overview always
+renders something, clearly labelled as sample. This connector hasn't been
+run against a real sheet yet — needs a live Google Sheet and service account
+to verify against once the founder has one ready.
+
 ## 2026-11-24 — Sample data generated fresh, not supplied
 
 `sample-data/*.csv` and `tools/generate_sample_data.py` were listed in the brief's
