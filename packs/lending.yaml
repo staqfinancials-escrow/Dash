@@ -1,0 +1,137 @@
+# Lending sector pack (PRODUCT_BRIEF.md section 7). Config only — no code
+# here affects the engine (lib/status.ts, lib/scorecard.ts, lib/feed.ts,
+# lib/extra-tables.ts). Target/tolerance/direction/owner for each metric are
+# the customer's own data (their scorecard tab); this file only says which
+# areas and metrics exist, which feed tab backs each area's trend, and the
+# two "extra tables" section 7 calls out for this sector.
+id: lending
+version: "0.1"
+name: Lending
+
+areas:
+  - id: sales
+    name: Sales
+    ownerRole: Head of Sales
+    feedTab: sales
+    metrics:
+      - id: disbursements
+        name: Disbursements
+        unit: m
+      - id: conversion_rate
+        name: Application-to-disbursement conversion
+        unit: "%"
+      - id: new_customers
+        name: New customers
+        unit: count
+    extraTables: []
+
+  - id: finance
+    name: Finance
+    ownerRole: CFO
+    feedTab: finance
+    metrics:
+      - id: revenue
+        name: Revenue
+        unit: m
+      - id: cost_to_income_ratio
+        name: Cost-to-income ratio
+        unit: "%"
+      - id: liquidity_buffer
+        name: Liquidity buffer
+        unit: months
+    extraTables: []
+
+  - id: customer_experience
+    name: Customer experience
+    ownerRole: Head of Customer Experience
+    feedTab: cx
+    metrics:
+      - id: customer_satisfaction
+        name: Customer satisfaction
+        unit: "%"
+      - id: nps
+        name: Net promoter score
+        unit: pts
+      - id: complaint_resolution_time
+        name: Complaint resolution time
+        unit: hrs
+    extraTables: []
+
+  - id: social_media
+    name: Social media
+    ownerRole: Head of Marketing
+    feedTab: social
+    metrics:
+      - id: engagement_rate
+        name: Engagement rate
+        unit: "%"
+      - id: leads_from_social
+        name: Leads from social
+        unit: count
+      - id: positive_sentiment
+        name: Positive sentiment
+        unit: "%"
+    extraTables: []
+
+  - id: risk_acceptance
+    name: Risk acceptance
+    ownerRole: Head of Risk
+    feedTab: risk
+    metrics:
+      - id: criteria_pass_rate
+        name: Applications meeting all criteria
+        unit: "%"
+      - id: policy_override_rate
+        name: Policy override rate
+        unit: "%"
+      - id: incomplete_kyc_rate
+        name: Approved files with incomplete KYC
+        unit: "%"
+    extraTables:
+      - id: criteria_breaches
+        type: status_table
+        title: Acceptance criteria breaches
+        tab: criteria
+        nameColumn: criterion
+        ruleColumn: rule
+        valueColumn: share_breaching_pct
+        limitColumn: limit_pct
+        countColumn: count
+        direction: lower_is_better
+        tolerancePct: 10
+
+  - id: portfolio_strength
+    name: Portfolio strength
+    ownerRole: Head of Collections
+    feedTab: portfolio
+    metrics:
+      - id: par30
+        name: PAR30
+        unit: "%"
+      - id: npl_ratio
+        name: NPL ratio
+        unit: "%"
+      - id: collection_efficiency
+        name: Collection efficiency
+        unit: "%"
+    extraTables:
+      - id: loan_buckets
+        type: ranked_bars
+        title: Loan book by days overdue
+        tab: buckets
+        labelColumn: bucket
+        valuePctColumn: share_pct
+
+insights:
+  - id: overrides_lead_arrears
+    watch: [policy_override_rate, par30]
+    message: Rising overrides often show up as rising arrears a few months later.
+  - id: growth_bought_with_risk
+    watch: [disbursements, criteria_pass_rate]
+    message: Disbursements pushed up while criteria compliance falls is growth bought with risk.
+  - id: collection_efficiency_leads_par30
+    watch: [collection_efficiency, par30]
+    message: Falling collection efficiency often shows up as rising PAR30 shortly after.
+  - id: complaints_track_satisfaction
+    watch: [complaint_resolution_time, customer_satisfaction]
+    message: Rising complaint resolution time tends to track falling satisfaction.

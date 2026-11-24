@@ -2,6 +2,61 @@
 
 Short entries for significant choices and why. Newest first.
 
+## 2026-11-24 — M5: the lending pack moved to YAML; a second pack (retail) proves it
+
+Section 8's own test for this milestone is strict: add a second, very
+different sector "with no engine changes. If the engine needs rewriting, the
+architecture is wrong." Before this, the lending pack was already pulled out
+of inline JSX into `lib/packs/lending.ts` (M2's decision), but two things
+were still hardcoded in the engine, not pack config:
+- `lib/data.ts` imported that one TS file directly, so a second pack meant
+  editing data.ts.
+- `lib/criteria.ts` and `lib/buckets.ts` were lending-specific readers
+  (`share_breaching_pct`, `limit_pct`, loan buckets by name) wired into
+  `page.tsx` by literal checks for `area.id === "risk_acceptance"` and
+  `"portfolio_strength"`. A pack with no credit risk has no use for either.
+
+Fixed both. Packs are now YAML files under `packs/<id>.yaml`
+(`lib/packs/types.ts` is the schema, `lib/packs/load.ts` reads and caches
+one), each listing its areas, metrics, which feed tab backs each area, and
+zero or more generic "extra tables" (`ranked_bars` or `status_table` — the
+two section-4 chart-menu types section 7's examples use). `lib/extra-tables.ts`
+replaces criteria.ts/buckets.ts with two generic readers driven entirely by
+the pack's own column names and status rule — neither file knows what
+"par30" or "criterion" means. `lib/data.ts` iterates `pack.areas` instead of
+a fixed list, and the organizations table gained a `pack_id` column
+(`0002_pack_id.sql`, default `'lending'`) so each org's pack is real
+per-tenant state, not a global default. `lib/insights.ts` adds section 4's
+"known relationships" as a genuinely pack-driven feature, surfaced on the
+overview when a watched metric needs attention.
+
+To prove it, `packs/retail.yaml` + `sample-data/retail/` (via
+`tools/generate_retail_sample_data.py`) add a retail-shop pack — different
+areas (Sales, Inventory, Staffing, Customer experience), different metrics,
+a new unit (`days`, which did need one line added to
+`lib/format.ts`'s formatter — a value-formatting detail, not engine logic),
+and its own `ranked_bars` table ("Top return reasons") reusing the exact
+`RankedBarChart` component built for lending's loan-aging chart. Verified
+both packs end-to-end in the browser (switched via the `ACTIVE_PACK` env var
+in local dev); no changes were needed to `status.ts`, `scorecard.ts`,
+`feed.ts`, `extra-tables.ts`, or `page.tsx` to add retail — only new config
+and sample data, which is the actual M5 pass/fail test.
+
+Also moved `sample-data/*.csv` to `sample-data/lending/*.csv` (and
+`tools/generate_sample_data.py` now takes `sample-data/lending` as its
+output folder, same CLI as before) — necessary once a second pack needed
+its own sample files; `PRODUCT_BRIEF.md` section 11 describes the original
+flat layout from the initial handoff and wasn't edited, since this decision
+log is where layout evolution belongs.
+
+While building this, caught and fixed a real bug: `lib/format.ts` is
+imported by client components (`TrendChart`, `RankedBarChart`) for value
+formatting, and it briefly imported label lookups from the same file as
+`loadPack` (which reads the filesystem) — Turbopack correctly refused to
+bundle `fs` for the browser. Split into `lib/packs/lookup.ts` (pure label
+lookups, safe for client code) and `lib/packs/load.ts` (the fs-reading
+loader, server-only).
+
 ## 2026-11-24 — M4 accounts are unverified without a real Supabase project + Google OAuth client
 
 Everything below is built and type-checks, and the no-accounts-configured

@@ -20,7 +20,6 @@ export function scopeDashboardForRole(data: DashboardData, membership: Membershi
     ...data,
     metrics: data.metrics.filter((m) => allowed.has(m.area)),
     feeds: Object.fromEntries(Object.entries(data.feeds).filter(([areaId]) => allowed.has(areaId))),
-    criteria: allowed.has("risk_acceptance") ? data.criteria : [],
-    buckets: allowed.has("portfolio_strength") ? data.buckets : [],
+    extraTables: data.extraTables.filter((t) => allowed.has(t.areaId)),
   };
 }

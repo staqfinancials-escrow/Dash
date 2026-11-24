@@ -1,0 +1,85 @@
+# Retail shop sector pack — M5's "second, very different sector" proof.
+# Built purely as config: no engine file (lib/status.ts, lib/scorecard.ts,
+# lib/feed.ts, lib/extra-tables.ts, app/page.tsx) changed to add this pack.
+id: retail
+version: "0.1"
+name: Retail shop
+
+areas:
+  - id: sales
+    name: Sales
+    ownerRole: Store Manager
+    feedTab: sales
+    metrics:
+      - id: revenue
+        name: Revenue
+        unit: m
+      - id: foot_traffic
+        name: Foot traffic
+        unit: count
+      - id: conversion_rate
+        name: Conversion rate
+        unit: "%"
+    extraTables: []
+
+  - id: inventory
+    name: Inventory
+    ownerRole: Inventory Manager
+    feedTab: inventory
+    metrics:
+      - id: stockout_rate
+        name: Stockout rate
+        unit: "%"
+      - id: inventory_turnover_days
+        name: Inventory turnover
+        unit: days
+      - id: shrinkage_rate
+        name: Shrinkage rate
+        unit: "%"
+    extraTables:
+      - id: top_return_reasons
+        type: ranked_bars
+        title: Top return reasons
+        tab: returns
+        labelColumn: reason
+        valuePctColumn: share_pct
+
+  - id: staffing
+    name: Staffing
+    ownerRole: HR Manager
+    feedTab: staffing
+    metrics:
+      - id: staff_turnover_rate
+        name: Staff turnover rate
+        unit: "%"
+      - id: scheduled_hours_accuracy
+        name: Scheduled hours accuracy
+        unit: "%"
+      - id: overtime_hours
+        name: Overtime hours
+        unit: hrs
+    extraTables: []
+
+  - id: customer_experience
+    name: Customer experience
+    ownerRole: Customer Experience Lead
+    feedTab: cx
+    metrics:
+      - id: customer_satisfaction
+        name: Customer satisfaction
+        unit: "%"
+      - id: nps
+        name: Net promoter score
+        unit: pts
+      - id: return_rate
+        name: Return rate
+        unit: "%"
+    extraTables: []
+
+insights:
+  - id: stockouts_hurt_conversion
+    watch: [stockout_rate, conversion_rate]
+    message: Rising stockouts often show up as falling conversion within the same month.
+  - id: turnover_hurts_satisfaction
+    watch: [staff_turnover_rate, customer_satisfaction]
+    message: High staff turnover tends to drag customer satisfaction down a few weeks later.

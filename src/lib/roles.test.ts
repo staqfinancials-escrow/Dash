@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { scopeDashboardForRole } from "./roles";
 import type { Membership } from "./auth";
-import type { DashboardData } from "./data";
+import type { DashboardData, ExtraTableResult } from "./data";
 import type { Metric } from "./status";
+import { loadPack } from "./packs/load";
+import type { PackExtraTable } from "./packs/types";
 
 function metric(area: string, name: string): Metric {
   return {
@@ -20,11 +22,26 @@ function metric(area: string, name: string): Metric {
 }
 
 function dashboard(): DashboardData {
+  const pack = loadPack("lending");
+  const criteriaTable = pack.areas.find((a) => a.id === "risk_acceptance")!.extraTables[0];
+  const extraTables: ExtraTableResult[] = [
+    {
+      type: "status_table",
+      areaId: "risk_acceptance",
+      table: criteriaTable as Extract<PackExtraTable, { type: "status_table" }>,
+      rows: [{ name: "x", rule: "y", value: 1, limit: 2, count: 1, status: "ok" }],
+    },
+  ];
+
   return {
+    pack,
     metrics: [metric("finance", "revenue"), metric("risk_acceptance", "par30"), metric("sales", "disbursements")],
-    feeds: { finance: { months: [], series: {} }, risk_acceptance: { months: [], series: {} }, sales: { months: [], series: {} } },
-    criteria: [{ criterion: "x", rule: "y", shareBreachingPct: 1, limitPct: 2, count: 1, asOf: "2026-10", status: "ok" }],
-    buckets: [{ bucket: "Current", sharePct: 90, amountM: 10, count: 1, asOf: "2026-10" }],
+    feeds: {
+      finance: { months: [], series: {} },
+      risk_acceptance: { months: [], series: {} },
+      sales: { months: [], series: {} },
+    },
+    extraTables,
     errors: [],
     source: "sample_data",
   };
@@ -51,14 +68,14 @@ describe("scopeDashboardForRole", () => {
     expect(Object.keys(scoped.feeds)).toEqual(["finance"]);
   });
 
-  it("drops the criteria table unless risk_acceptance is in scope", () => {
+  it("drops an area's extra tables unless that area is in scope", () => {
     const scoped = scopeDashboardForRole(dashboard(), membership({ areaIds: ["finance"] }));
-    expect(scoped.criteria).toEqual([]);
+    expect(scoped.extraTables).toEqual([]);
   });
 
-  it("keeps the criteria table when risk_acceptance is in scope", () => {
+  it("keeps an area's extra tables when that area is in scope", () => {
     const scoped = scopeDashboardForRole(dashboard(), membership({ areaIds: ["risk_acceptance"] }));
-    expect(scoped.criteria).toHaveLength(1);
+    expect(scoped.extraTables).toHaveLength(1);
   });
 
   it("applies the same scoping for staff as for a department head", () => {

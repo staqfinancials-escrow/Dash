@@ -1,5 +1,5 @@
 import { computeStatus } from "@/lib/status";
-import { AREA_LABELS, AREA_ORDER, METRIC_LABELS } from "@/lib/packs/lending";
+import { areaLabel, areaOrder, metricLabel } from "@/lib/packs/lookup";
 import { formatChange, formatMetricValue } from "@/lib/format";
 import type { DashboardData } from "@/lib/data";
 import { StatusChip } from "./StatusChip";
@@ -11,8 +11,9 @@ import styles from "./StaffView.module.css";
  * alignment, not surveillance.
  */
 export function StaffView({ data }: { data: DashboardData }) {
+  const { pack } = data;
   const statuses = data.metrics.map(computeStatus);
-  const areaIds = AREA_ORDER.filter((id) => statuses.some((m) => m.area === id));
+  const areaIds = areaOrder(pack).filter((id) => statuses.some((m) => m.area === id));
 
   return (
     <div className={styles.wrapper}>
@@ -22,13 +23,13 @@ export function StaffView({ data }: { data: DashboardData }) {
       ) : (
         areaIds.map((areaId) => (
           <section key={areaId} className={styles.area}>
-            <h2>{AREA_LABELS[areaId] ?? areaId}</h2>
+            <h2>{areaLabel(pack, areaId)}</h2>
             <ul className={styles.tileList}>
               {statuses
                 .filter((m) => m.area === areaId)
                 .map((m) => (
                   <li key={m.metric} className={styles.tile}>
-                    <div className={styles.tileLabel}>{METRIC_LABELS[m.metric] ?? m.metric}</div>
+                    <div className={styles.tileLabel}>{metricLabel(pack, m.metric)}</div>
                     <div className={styles.tileValue}>{formatMetricValue(m.unit, m.current)}</div>
                     <div className={styles.tileMeta}>
                       {formatChange(m)} · target {formatMetricValue(m.unit, m.target)}

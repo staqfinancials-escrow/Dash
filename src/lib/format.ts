@@ -1,4 +1,5 @@
-import { METRIC_LABELS } from "./packs/lending";
+import { metricLabel } from "./packs/lookup";
+import type { Pack } from "./packs/types";
 import type { MetricStatus } from "./status";
 
 function round1(value: number): string {
@@ -18,6 +19,8 @@ export function formatMetricValue(unit: string, value: number): string {
       return `${Math.round(value)} pts`;
     case "hrs":
       return `${round1(value)} hrs`;
+    case "days":
+      return `${round1(value)} days`;
     case "count":
       return Math.round(value).toLocaleString();
     default:
@@ -35,6 +38,7 @@ function countPhrase(count: number, singular: string, plural: string): string {
 }
 
 export function buildHeadline(
+  pack: Pack,
   attention: MetricStatus[],
   counts: { critical: number; warn: number; ok: number }
 ): string {
@@ -43,7 +47,7 @@ export function buildHeadline(
   }
   const worst = attention[0];
   const limitWord = worst.direction === "lower_is_better" ? "limit" : "target";
-  const worstLabel = METRIC_LABELS[worst.metric] ?? worst.metric;
+  const worstLabel = metricLabel(pack, worst.metric);
 
   return (
     `${countPhrase(counts.critical, "metric is", "metrics are")} critical and ` +

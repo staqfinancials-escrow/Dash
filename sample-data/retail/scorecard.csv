@@ -1,0 +1,13 @@
+area,metric,unit,current,previous,target,direction,tolerance_pct,owner,as_of
+sales,revenue,m,126.1,126.9,120,higher_is_better,5,Store Manager,2026-10
+sales,foot_traffic,count,8462.0,8341.0,8000,higher_is_better,5,Store Manager,2026-10
+sales,conversion_rate,%,16.0,16.9,22,higher_is_better,5,Store Manager,2026-10
+inventory,stockout_rate,%,8.8,8.4,3,lower_is_better,10,Inventory Manager,2026-10
+inventory,inventory_turnover_days,days,48.0,48.0,45,lower_is_better,10,Inventory Manager,2026-10
+inventory,shrinkage_rate,%,1.5,1.5,1.5,lower_is_better,10,Inventory Manager,2026-10
+staffing,staff_turnover_rate,%,21.6,20.9,15,lower_is_better,10,HR Manager,2026-10
+staffing,scheduled_hours_accuracy,%,89.4,89.9,92,higher_is_better,5,HR Manager,2026-10
+staffing,overtime_hours,hrs,44.0,43.0,40,lower_is_better,10,HR Manager,2026-10
+customer_experience,customer_satisfaction,%,78.0,79.7,88,higher_is_better,5,Customer Experience Lead,2026-10
+customer_experience,nps,pts,40.0,42.0,50,higher_is_better,10,Customer Experience Lead,2026-10
+customer_experience,return_rate,%,9.2,9.0,8,lower_is_better,10,Customer Experience Lead,2026-10

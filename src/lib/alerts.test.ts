@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildDigestEmail, detectNewlyCritical } from "./alerts";
 import type { Metric } from "./status";
 import type { DashboardData } from "./data";
+import { loadPack } from "./packs/load";
 
 function metric(overrides: Partial<Metric>): Metric {
   return {
@@ -45,7 +46,7 @@ describe("detectNewlyCritical", () => {
 
 describe("buildDigestEmail", () => {
   function dashboard(metrics: Metric[]): DashboardData {
-    return { metrics, feeds: {}, criteria: [], buckets: [], errors: [], source: "sample_data" };
+    return { pack: loadPack("lending"), metrics, feeds: {}, extraTables: [], errors: [], source: "sample_data" };
   }
 
   it("surfaces newly-critical metrics in their own section", () => {

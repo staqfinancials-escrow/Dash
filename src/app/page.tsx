@@ -1,17 +1,17 @@
-import { getDashboardData } from "@/lib/data";
+import { getDashboardData, type ExtraTableResult } from "@/lib/data";
 import { getCurrentMembership } from "@/lib/auth";
 import { isAccountsConfigured } from "@/lib/supabase/admin";
 import { scopeDashboardForRole } from "@/lib/roles";
-import { AREA_LABELS, AREA_ORDER, METRIC_LABELS } from "@/lib/packs/lending";
+import { areaLabel, metricLabel } from "@/lib/packs/lookup";
+import type { Pack } from "@/lib/packs/types";
 import { areaTakeaway, buildHeadline, formatChange, formatMetricValue } from "@/lib/format";
 import { buildAttentionList, computeStatus, type MetricStatus } from "@/lib/status";
+import { matchingInsights } from "@/lib/insights";
 import type { FeedSeries } from "@/lib/feed";
-import type { CriteriaBreach } from "@/lib/criteria";
-import type { LoanBucket } from "@/lib/buckets";
 import { StatusChip } from "@/components/StatusChip";
 import { TrendChart } from "@/components/charts/TrendChart";
-import { LoanBookChart } from "@/components/charts/LoanBookChart";
-import { CriteriaTable } from "@/components/CriteriaTable";
+import { RankedBarChart } from "@/components/charts/RankedBarChart";
+import { StatusTable } from "@/components/StatusTable";
 import { AccountHeader } from "@/components/AccountHeader";
 import { StaffView } from "@/components/StaffView";
 import styles from "./page.module.css";
@@ -34,9 +34,10 @@ export default async function Home() {
     );
   }
 
-  const { metrics, feeds, criteria, buckets, errors, source } = scoped;
+  const { pack, metrics, feeds, extraTables, errors, source } = scoped;
   const allStatuses = metrics.map(computeStatus);
   const attention = buildAttentionList(metrics);
+  const insights = matchingInsights(pack, allStatuses);
 
   const counts = {
     critical: allStatuses.filter((m) => m.status === "critical").length,
@@ -72,7 +73,7 @@ export default async function Home() {
         </div>
       )}
 
-      <p className={styles.headline}>{buildHeadline(attention, counts)}</p>
+      <p className={styles.headline}>{buildHeadline(pack, attention, counts)}</p>
 
       <div className={styles.counts}>
         <div className={`${styles.countTile} ${styles["countTile-critical"]}`}>
@@ -88,6 +89,17 @@ export default async function Home() {
           <span>On track</span>
         </div>
       </div>
+
+      {insights.length > 0 && (
+        <section>
+          <h2>Worth watching</h2>
+          <ul className={styles.insightList}>
+            {insights.map((insight) => (
+              <li key={insight.id}>{insight.message}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section>
         <h2>Needs your attention</h2>
@@ -114,9 +126,9 @@ export default async function Home() {
                       <StatusChip status={m.status} />
                     </td>
                     <td>
-                      <a href={`#${m.area}`}>{METRIC_LABELS[m.metric] ?? m.metric}</a>
+                      <a href={`#${m.area}`}>{metricLabel(pack, m.metric)}</a>
                     </td>
-                    <td>{AREA_LABELS[m.area] ?? m.area}</td>
+                    <td>{areaLabel(pack, m.area)}</td>
                     <td>{formatMetricValue(m.unit, m.current)}</td>
                     <td>{formatMetricValue(m.unit, m.target)}</td>
                     <td>{formatChange(m)}</td>
@@ -132,17 +144,17 @@ export default async function Home() {
       <section>
         <h2>Areas</h2>
         <div className={styles.areaGrid}>
-          {AREA_ORDER.map((areaId) => {
-            const areaMetrics = allStatuses.filter((m) => m.area === areaId);
+          {pack.areas.map((area) => {
+            const areaMetrics = allStatuses.filter((m) => m.area === area.id);
             if (areaMetrics.length === 0) return null;
             return (
               <AreaCard
-                key={areaId}
-                id={areaId}
+                key={area.id}
+                pack={pack}
+                id={area.id}
                 metrics={areaMetrics}
-                feed={feeds[areaId]}
-                criteria={areaId === "risk_acceptance" ? criteria : undefined}
-                buckets={areaId === "portfolio_strength" ? buckets : undefined}
+                feed={feeds[area.id]}
+                extraTables={extraTables.filter((t) => t.areaId === area.id)}
               />
             );
           })}
@@ -153,17 +165,17 @@ export default async function Home() {
 }
 
 function AreaCard({
+  pack,
   id,
   metrics,
   feed,
-  criteria,
-  buckets,
+  extraTables,
 }: {
+  pack: Pack;
   id: string;
   metrics: MetricStatus[];
   feed: FeedSeries | undefined;
-  criteria?: CriteriaBreach[];
-  buckets?: LoanBucket[];
+  extraTables: ExtraTableResult[];
 }) {
   // Exceptions first: only chart the metrics that need a human, worst first.
   const chartMetrics = metrics
@@ -173,12 +185,12 @@ function AreaCard({
 
   return (
     <article id={id} className={styles.areaCard}>
-      <h3>{AREA_LABELS[id] ?? id}</h3>
+      <h3>{areaLabel(pack, id)}</h3>
       <p>{areaTakeaway(metrics)}</p>
       <ul className={styles.tileList}>
         {metrics.map((m) => (
           <li key={m.metric} className={styles.tile}>
-            <div className={styles.tileLabel}>{METRIC_LABELS[m.metric] ?? m.metric}</div>
+            <div className={styles.tileLabel}>{metricLabel(pack, m.metric)}</div>
             <div className={styles.tileValue}>{formatMetricValue(m.unit, m.current)}</div>
             <div className={styles.tileMeta}>
               {formatChange(m)} · target {formatMetricValue(m.unit, m.target)}
@@ -192,7 +204,7 @@ function AreaCard({
         chartMetrics.map((m) => (
           <div key={m.metric} className={styles.chartSlot}>
             <TrendChart
-              label={METRIC_LABELS[m.metric] ?? m.metric}
+              label={metricLabel(pack, m.metric)}
               unit={m.unit}
               months={feed.months}
               values={feed.series[m.metric] ?? []}
@@ -202,16 +214,16 @@ function AreaCard({
           </div>
         ))}
 
-      {criteria && criteria.length > 0 && (
-        <div className={styles.chartSlot}>
-          <CriteriaTable criteria={criteria} />
-        </div>
-      )}
-
-      {buckets && buckets.length > 0 && (
-        <div className={styles.chartSlot}>
-          <LoanBookChart buckets={buckets} />
-        </div>
+      {extraTables.map((extra) =>
+        extra.rows.length === 0 ? null : (
+          <div key={extra.table.id} className={styles.chartSlot}>
+            {extra.type === "ranked_bars" ? (
+              <RankedBarChart title={extra.table.title} rows={extra.rows} />
+            ) : (
+              <StatusTable title={extra.table.title} rows={extra.rows} />
+            )}
+          </div>
+        )
       )}
     </article>
   );

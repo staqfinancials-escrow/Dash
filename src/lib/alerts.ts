@@ -1,4 +1,5 @@
-import { AREA_LABELS, METRIC_LABELS } from "./packs/lending";
+import { areaLabel, metricLabel } from "./packs/lookup";
+import type { Pack } from "./packs/types";
 import { buildAttentionList, computeStatus, type Metric, type MetricStatus } from "./status";
 import { buildHeadline, formatChange, formatMetricValue } from "./format";
 import type { DashboardData } from "./data";
@@ -21,9 +22,9 @@ export function detectNewlyCritical(metrics: Metric[]): MetricStatus[] {
     .map((m) => m.current);
 }
 
-function metricLine(m: MetricStatus): string {
-  const label = METRIC_LABELS[m.metric] ?? m.metric;
-  const area = AREA_LABELS[m.area] ?? m.area;
+function metricLine(pack: Pack, m: MetricStatus): string {
+  const label = metricLabel(pack, m.metric);
+  const area = areaLabel(pack, m.area);
   return `${label} (${area}): ${formatMetricValue(m.unit, m.current)}, target ${formatMetricValue(m.unit, m.target)}, ${formatChange(m)}, owner ${m.owner}`;
 }
 
@@ -44,20 +45,20 @@ export function buildDigestEmail(data: DashboardData): DigestEmail {
     ok: allStatuses.filter((m) => m.status === "ok").length,
   };
 
-  const headline = buildHeadline(attention, counts);
+  const headline = buildHeadline(data.pack, attention, counts);
   const subject = `Weekly digest: ${counts.critical} critical, ${counts.warn} on watch`;
 
   const textSections = [headline, ""];
 
   if (newlyCritical.length > 0) {
     textSections.push("New this week (just went critical):");
-    textSections.push(...newlyCritical.map((m) => `- ${metricLine(m)}`));
+    textSections.push(...newlyCritical.map((m) => `- ${metricLine(data.pack, m)}`));
     textSections.push("");
   }
 
   if (attention.length > 0) {
     textSections.push("Needs your attention:");
-    textSections.push(...attention.map((m) => `- [${m.status}] ${metricLine(m)}`));
+    textSections.push(...attention.map((m) => `- [${m.status}] ${metricLine(data.pack, m)}`));
   } else {
     textSections.push("Nothing needs attention right now.");
   }
@@ -70,14 +71,14 @@ export function buildDigestEmail(data: DashboardData): DigestEmail {
       ${
         newlyCritical.length > 0
           ? `<h3>New this week (just went critical)</h3><ul>${newlyCritical
-              .map((m) => `<li>${escapeHtml(metricLine(m))}</li>`)
+              .map((m) => `<li>${escapeHtml(metricLine(data.pack, m))}</li>`)
               .join("")}</ul>`
           : ""
       }
       <h3>Needs your attention</h3>
       ${
         attention.length > 0
-          ? `<ul>${attention.map((m) => `<li>[${m.status}] ${escapeHtml(metricLine(m))}</li>`).join("")}</ul>`
+          ? `<ul>${attention.map((m) => `<li>[${m.status}] ${escapeHtml(metricLine(data.pack, m))}</li>`).join("")}</ul>`
           : "<p>Nothing needs attention right now.</p>"
       }
     </div>
