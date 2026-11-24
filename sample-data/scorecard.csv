@@ -1,0 +1,19 @@
+area,metric,unit,current,previous,target,direction,tolerance_pct,owner,as_of
+sales,disbursements,m,477.8,474.0,450,higher_is_better,5,Head of Sales,2026-10
+sales,conversion_rate,%,35.4,35.9,40,higher_is_better,5,Head of Sales,2026-10
+sales,new_customers,count,1285.0,1257.0,1250,higher_is_better,5,Head of Sales,2026-10
+finance,revenue,m,93.6,93.4,85,higher_is_better,5,CFO,2026-10
+finance,cost_to_income_ratio,%,56.2,56.1,55,lower_is_better,10,CFO,2026-10
+finance,liquidity_buffer,months,2.5,2.7,3.0,higher_is_better,10,CFO,2026-10
+customer_experience,customer_satisfaction,%,75.2,77.0,85,higher_is_better,5,Head of Customer Experience,2026-10
+customer_experience,nps,pts,34.0,37.0,45,higher_is_better,10,Head of Customer Experience,2026-10
+customer_experience,complaint_resolution_time,hrs,60.5,57.9,48,lower_is_better,10,Head of Customer Experience,2026-10
+social_media,engagement_rate,%,3.82,3.77,4.0,higher_is_better,10,Head of Marketing,2026-10
+social_media,leads_from_social,count,609.0,586.0,550,higher_is_better,10,Head of Marketing,2026-10
+social_media,positive_sentiment,%,67.2,68.5,70,higher_is_better,5,Head of Marketing,2026-10
+risk_acceptance,criteria_pass_rate,%,81.2,82.5,90,higher_is_better,5,Head of Risk,2026-10
+risk_acceptance,policy_override_rate,%,8.8,8.6,5.0,lower_is_better,10,Head of Risk,2026-10
+risk_acceptance,incomplete_kyc_rate,%,2.5,2.4,2.0,lower_is_better,10,Head of Risk,2026-10
+portfolio_strength,par30,%,8.9,8.5,7.0,lower_is_better,10,Head of Collections,2026-10
+portfolio_strength,npl_ratio,%,5.3,4.9,4.0,lower_is_better,10,Head of Collections,2026-10
+portfolio_strength,collection_efficiency,%,92.2,92.8,96,higher_is_better,5,Head of Collections,2026-10
