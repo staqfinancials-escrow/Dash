@@ -4,8 +4,11 @@ import { parseFeedRows, type FeedSeries } from "./feed";
 import { parseCriteriaRows, type CriteriaBreach } from "./criteria";
 import { parseBucketRows, type LoanBucket } from "./buckets";
 import type { Metric } from "./status";
-import { fetchSheetTabRows, isGoogleSheetConfigured } from "./sheets";
+import { fetchSheetTabRows } from "./sheets";
 import { readSampleTab } from "./sample-data";
+import { getSheetConnection } from "./sheet-connections";
+import { decryptSecret } from "./crypto";
+import { getAccessTokenFromRefreshToken } from "./google-oauth";
 
 export type ScorecardSource = "google_sheet" | "sample_data";
 
@@ -26,10 +29,24 @@ export interface DashboardData {
   source: ScorecardSource;
 }
 
-export async function getDashboardData(): Promise<DashboardData> {
-  const useGoogleSheet = isGoogleSheetConfigured();
+/**
+ * `orgId` is null in two cases: accounts aren't configured at all (local dev
+ * without Supabase set up), or this org hasn't connected a Google Sheet yet.
+ * Either way this falls back to sample-data/, clearly labelled, same as
+ * before accounts existed.
+ */
+export async function getDashboardData(orgId: string | null): Promise<DashboardData> {
+  const connection = orgId ? await getSheetConnection(orgId) : null;
+  const useGoogleSheet = Boolean(connection?.googleSheetId);
+
+  const accessToken = useGoogleSheet
+    ? await getAccessTokenFromRefreshToken(decryptSecret(connection!.encryptedRefreshToken))
+    : null;
+
   const readTab = (tabName: string): Promise<Record<string, string>[]> =>
-    useGoogleSheet ? fetchSheetTabRows(tabName) : Promise.resolve(readSampleTab(tabName));
+    useGoogleSheet
+      ? fetchSheetTabRows(connection!.googleSheetId as string, accessToken as string, tabName)
+      : Promise.resolve(readSampleTab(tabName));
 
   const errors: DataError[] = [];
   const tag = (tab: string, rows: { row: number; field: string; value: string; reason: string }[]) =>

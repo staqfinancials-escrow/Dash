@@ -2,6 +2,60 @@
 
 Short entries for significant choices and why. Newest first.
 
+## 2026-11-24 — M4 accounts are unverified without a real Supabase project + Google OAuth client
+
+Everything below is built and type-checks, and the no-accounts-configured
+path (local dev, today's sample-data CEO overview) was re-verified in the
+browser after the change — but the actual sign-in flow has not been run
+against a live Google consent screen, because that needs a real Supabase
+project and a real Google Cloud OAuth client, which only the founder/user can
+create. To finish wiring it up:
+1. Create a Supabase project; run `supabase/migrations/0001_accounts.sql`
+   against it (SQL editor, or `supabase db push`).
+2. In Google Cloud Console, create an OAuth 2.0 client (Web application).
+   Add Supabase's callback URL (shown on its Google provider settings page)
+   as an authorized redirect URI, and enable the Google Sheets API.
+3. In the Supabase dashboard, enable the Google provider with that client's
+   id/secret.
+4. Fill in `.env.local` from `.env.example`: the three `SUPABASE_*` values,
+   and — this is the part that's easy to miss — the *same* Google client
+   id/secret again as `GOOGLE_OAUTH_CLIENT_ID`/`GOOGLE_OAUTH_CLIENT_SECRET`.
+   Supabase holds its own copy to run the sign-in redirect; the app needs
+   its own copy too, to refresh the stored token later without the user
+   present (`lib/google-oauth.ts`). Generate `ENCRYPTION_KEY` with the
+   command in `.env.example`.
+Found and fixed one real bug while testing what *could* be tested without
+those credentials: `/login`'s sign-in button threw an uncaught exception
+(stuck on "Redirecting…" forever) when Supabase wasn't configured, because
+the client constructor throws synchronously, outside the code that was
+checking for an error. Now wrapped in try/catch and surfaces the message.
+
+## 2026-11-24 — "Staff" gets the same area-scoped data as a department head, not individual targets
+
+Section 1 wants staff to see "their own targets," but section 5's data shape
+has no per-person row — only area/metric rows with a role name in `owner`
+(e.g. "Head of Risk"), not an individual staff member. Building real
+per-person targets now would mean inventing a data shape the brief doesn't
+define. Instead, `lib/roles.ts` scopes both `department_head` and `staff` to
+their assigned `area_ids`; they differ only in rendering — a department head
+gets the full scoped overview (headline, attention list, charts), while
+`StaffView` drops all of that and shows just their area's tiles, so it reads
+as "here's your area" rather than a cut-down company dashboard. Revisit if
+the sheet shape ever grows a genuine per-staff tab.
+
+## 2026-11-24 — No invite UI yet; adding a teammate means an admin DB insert
+
+Section 8 M4 asks for "isolated tenants, roles per area, staff view" but not
+an invite flow, and building one (email invites, pending-member state, a
+management UI) is a reasonably large feature on its own. For now: the first
+person to sign in to a fresh Google account becomes CEO of a new
+organization (`lib/auth.ts`'s `bootstrapOrganizationForNewUser`); adding a
+department head or staff member means inserting a row into `memberships`
+directly (Supabase's table editor or SQL) with their `user_id` (they must
+sign in once first, so `auth.users` has a row for them), `org_id`, `role`,
+and `area_ids`. Worth a real invite flow once there's more than one company
+using this.
+
 ## 2026-11-24 — M3 ships email only; WhatsApp stays an open question
 
 Section 9 explicitly says to ask the founder before assuming WhatsApp vs.

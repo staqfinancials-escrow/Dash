@@ -1,4 +1,7 @@
 import { getDashboardData } from "@/lib/data";
+import { getCurrentMembership } from "@/lib/auth";
+import { isAccountsConfigured } from "@/lib/supabase/admin";
+import { scopeDashboardForRole } from "@/lib/roles";
 import { AREA_LABELS, AREA_ORDER, METRIC_LABELS } from "@/lib/packs/lending";
 import { areaTakeaway, buildHeadline, formatChange, formatMetricValue } from "@/lib/format";
 import { buildAttentionList, computeStatus, type MetricStatus } from "@/lib/status";
@@ -9,12 +12,29 @@ import { StatusChip } from "@/components/StatusChip";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { LoanBookChart } from "@/components/charts/LoanBookChart";
 import { CriteriaTable } from "@/components/CriteriaTable";
+import { AccountHeader } from "@/components/AccountHeader";
+import { StaffView } from "@/components/StaffView";
 import styles from "./page.module.css";
 
 const MAX_CHARTS_PER_AREA = 2;
 
 export default async function Home() {
-  const { metrics, feeds, criteria, buckets, errors, source } = await getDashboardData();
+  const membership = isAccountsConfigured() ? await getCurrentMembership() : null;
+  const data = await getDashboardData(membership?.orgId ?? null);
+  const scoped = scopeDashboardForRole(data, membership);
+
+  if (membership?.role === "staff") {
+    return (
+      <main>
+        <div className={styles.page}>
+          <AccountHeader membership={membership} />
+        </div>
+        <StaffView data={scoped} />
+      </main>
+    );
+  }
+
+  const { metrics, feeds, criteria, buckets, errors, source } = scoped;
   const allStatuses = metrics.map(computeStatus);
   const attention = buildAttentionList(metrics);
 
@@ -24,9 +44,12 @@ export default async function Home() {
     ok: allStatuses.filter((m) => m.status === "ok").length,
   };
 
+  const title = membership?.role === "department_head" ? "Your areas" : "CEO overview";
+
   return (
     <main className={styles.page}>
-      <h1>CEO overview</h1>
+      <AccountHeader membership={membership} />
+      <h1>{title}</h1>
 
       {source === "sample_data" && (
         <p className={styles.sampleBanner}>

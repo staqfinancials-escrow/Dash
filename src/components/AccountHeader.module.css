@@ -1,0 +1,28 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-secondary, #52514e);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--gridline, #e1e0d9);
+}
+
+.email {
+  margin-right: auto;
+}
+
+.link {
+  color: var(--series-1, #2a78d6);
+  text-decoration: underline;
+}
+
+.signOut {
+  background: none;
+  border: 1px solid var(--baseline, #c3c2b7);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: inherit;
+}
