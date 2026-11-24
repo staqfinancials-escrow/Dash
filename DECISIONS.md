@@ -2,6 +2,34 @@
 
 Short entries for significant choices and why. Newest first.
 
+## 2026-11-24 — M3 ships email only; WhatsApp stays an open question
+
+Section 9 explicitly says to ask the founder before assuming WhatsApp vs.
+email, and section 10 itself lists "email, and WhatsApp if feasible" — email
+first. M3 builds the weekly digest and critical-alert content as email only.
+Chose Resend to send it: a lightweight SDK, generous free tier, and it's the
+standard choice for a Next.js/Vercel app (confirmed with the user, who also
+could have named SendGrid or Postmark). `RESEND_API_KEY` / `ALERT_FROM_EMAIL`
+/ `ALERT_RECIPIENTS` (see `.env.example`) configure it; unset, the cron route
+still runs and logs instead of sending, same fallback spirit as sample data.
+
+## 2026-11-24 — "Just went critical" is approximated from current/previous, not a metric store
+
+Section 4's "metric store" (values kept by month, so trends survive a
+customer editing their sheet) doesn't exist yet — M1/M2 only ever read the
+sheet's current state. Building real edge-triggered alerts (fire once, when
+a metric first crosses into critical) needs that store to remember what was
+already alerted on. Rather than build the store now just for this, or ship a
+naive version that re-sends the same alert on every run, `lib/alerts.ts`
+derives "newly critical" from the scorecard's own `current`/`previous` pair:
+a metric counts as newly critical if the current value is critical and the
+previous value (run back through the same status rule) wasn't. That's
+accurate as long as the digest runs at most once between sheet updates
+(weekly, matching the actual cadence) — it will under- or over-fire if the
+digest runs more often than the sheet is updated, or less often than a
+metric could cross the line and come back. Revisit once the metric store
+exists and can track last-alerted-at per metric properly.
+
 ## 2026-11-24 — Charts are hand-rolled SVG, not Recharts
 
 M0's decision log guessed at Recharts/visx. For M2 the dataviz skill's method
