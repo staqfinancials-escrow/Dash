@@ -29,10 +29,12 @@ export function StaffView({ data }: { data: DashboardData }) {
                 .filter((m) => m.area === areaId)
                 .map((m) => (
                   <li key={m.metric} className={styles.tile}>
-                    <div className={styles.tileLabel}>{metricLabel(pack, m.metric)}</div>
-                    <div className={styles.tileValue}>{formatMetricValue(m.unit, m.current)}</div>
-                    <div className={styles.tileMeta}>
-                      {formatChange(m)} · target {formatMetricValue(m.unit, m.target)}
+                    <div className={styles.tileMain}>
+                      <div className={styles.tileLabel}>{metricLabel(pack, m.metric)}</div>
+                      <div className={styles.tileValue}>{formatMetricValue(m.unit, m.current)}</div>
+                      <div className={styles.tileMeta}>
+                        {formatChange(m)} · target {formatMetricValue(m.unit, m.target)}
+                      </div>
                     </div>
                     <StatusChip status={m.status} />
                   </li>

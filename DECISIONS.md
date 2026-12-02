@@ -2,6 +2,32 @@
 
 Short entries for significant choices and why. Newest first.
 
+## 2026-12-02 — Visual redesign: real typography, cards, and a branded shell
+
+The founder's feedback on the working prototype was blunt: the UI looked
+unfinished. M0–M5 focused entirely on the status engine, pack architecture,
+and accounts — visual design was never a pass of its own, so every screen was
+still unstyled HTML defaults (Arial, a default h1, flat borders) even though
+the Geist font was already loaded in `layout.tsx` and never applied.
+
+Added a small token system to `globals.css` (surfaces, border radius, two
+shadow levels, a brand color) on top of — not replacing — the dataviz skill's
+validated chart/status palette, which stays untouched: status colors, series
+color, line weight, and spacer rules are unchanged, since those were already
+chosen against the contrast/colorblind-safety checks in that skill. Applied
+the new tokens as a card system (stat tiles, area cards, the login/settings
+forms) with a sticky branded header, modernized tables (uppercase muted
+headers, row hover, rounded container), and a proper Google-style sign-in
+button with icon. Status is still never color-alone: tiles/chips keep their
+✕ ● ✓ glyphs and text labels alongside the new colored top-border accent.
+
+`AccountHeader` moved from a bar squeezed inside the narrow content column to
+a full-width sticky header, which meant restructuring `page.tsx` and
+`settings/sheet/page.tsx` to render it as a sibling of `<main>` rather than a
+child — purely a layout change, no data/logic touched. Verified with the full
+test suite (51/51), a clean `next build`, and a live walkthrough of the
+dashboard, login, and settings screens in the browser.
+
 ## 2026-12-02 — Production build failed on Vercel: `/` and `/settings/sheet` need `instant = false`
 
 First real deploy attempt failed in `next build` with a prerender error on `/`.
@@ -72,6 +98,17 @@ lookups, safe for client code) and `lib/packs/load.ts` (the fs-reading
 loader, server-only).
 
 ## 2026-11-24 — M4 accounts are unverified without a real Supabase project + Google OAuth client
+
+**Update 2026-12-02: verified live.** Real Supabase project + Google OAuth
+client created, both migrations applied, and the sign-in flow run end to end
+in the browser against the real Google consent screen —
+`staqfinancials@gmail.com` signed in, `bootstrapOrganizationForNewUser`
+created its org, and the CEO overview rendered (sample data, since no sheet
+is connected yet). One snag along the way: the Google OAuth consent screen
+starts in "Testing" mode, which rejects sign-in with `Error 403:
+access_denied` for any account not added as a test user — fixed by adding
+the account under Test users in the Cloud Console. Worth remembering if a
+second person needs to sign in before the consent screen is published.
 
 Everything below is built and type-checks, and the no-accounts-configured
 path (local dev, today's sample-data CEO overview) was re-verified in the

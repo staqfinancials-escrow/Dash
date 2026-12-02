@@ -29,12 +29,10 @@ export default async function Home() {
 
   if (membership?.role === "staff") {
     return (
-      <main>
-        <div className={styles.page}>
-          <AccountHeader membership={membership} />
-        </div>
+      <>
+        <AccountHeader membership={membership} />
         <StaffView data={scoped} />
-      </main>
+      </>
     );
   }
 
@@ -52,8 +50,9 @@ export default async function Home() {
   const title = membership?.role === "department_head" ? "Your areas" : "CEO overview";
 
   return (
-    <main className={styles.page}>
+    <>
       <AccountHeader membership={membership} />
+      <main className={styles.page}>
       <h1>{title}</h1>
 
       {source === "sample_data" && (
@@ -81,14 +80,17 @@ export default async function Home() {
 
       <div className={styles.counts}>
         <div className={`${styles.countTile} ${styles["countTile-critical"]}`}>
+          <span className={styles.countIcon} aria-hidden="true">✕</span>
           <span className={styles.countNumber}>{counts.critical}</span>
           <span>Critical</span>
         </div>
         <div className={`${styles.countTile} ${styles["countTile-warn"]}`}>
+          <span className={styles.countIcon} aria-hidden="true">●</span>
           <span className={styles.countNumber}>{counts.warn}</span>
           <span>On watch</span>
         </div>
         <div className={`${styles.countTile} ${styles["countTile-ok"]}`}>
+          <span className={styles.countIcon} aria-hidden="true">✓</span>
           <span className={styles.countNumber}>{counts.ok}</span>
           <span>On track</span>
         </div>
@@ -164,7 +166,8 @@ export default async function Home() {
           })}
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }
 
@@ -194,10 +197,12 @@ function AreaCard({
       <ul className={styles.tileList}>
         {metrics.map((m) => (
           <li key={m.metric} className={styles.tile}>
-            <div className={styles.tileLabel}>{metricLabel(pack, m.metric)}</div>
-            <div className={styles.tileValue}>{formatMetricValue(m.unit, m.current)}</div>
-            <div className={styles.tileMeta}>
-              {formatChange(m)} · target {formatMetricValue(m.unit, m.target)}
+            <div className={styles.tileMain}>
+              <div className={styles.tileLabel}>{metricLabel(pack, m.metric)}</div>
+              <div className={styles.tileValue}>{formatMetricValue(m.unit, m.current)}</div>
+              <div className={styles.tileMeta}>
+                {formatChange(m)} · target {formatMetricValue(m.unit, m.target)}
+              </div>
             </div>
             <StatusChip status={m.status} />
           </li>

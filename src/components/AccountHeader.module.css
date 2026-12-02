@@ -1,28 +1,72 @@
 .bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--gridline);
+}
+
+.inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink-primary);
+}
+
+.brandMark {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--brand), var(--status-good));
+  flex-shrink: 0;
+}
+
+.right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
   font-size: 0.85rem;
-  color: var(--ink-secondary, #52514e);
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--gridline, #e1e0d9);
 }
 
 .email {
-  margin-right: auto;
+  color: var(--ink-secondary);
 }
 
 .link {
-  color: var(--series-1, #2a78d6);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.link:hover {
   text-decoration: underline;
 }
 
 .signOut {
   background: none;
-  border: 1px solid var(--baseline, #c3c2b7);
-  border-radius: 6px;
-  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--gridline);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.7rem;
   font-size: 0.85rem;
+  font-family: inherit;
   cursor: pointer;
-  color: inherit;
+  color: var(--ink-secondary);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.signOut:hover {
+  background: var(--surface-muted);
+  color: var(--ink-primary);
 }
