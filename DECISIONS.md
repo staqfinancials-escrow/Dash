@@ -2,6 +2,20 @@
 
 Short entries for significant choices and why. Newest first.
 
+## 2026-12-02 — Production build failed on Vercel: `/` and `/settings/sheet` need `instant = false`
+
+First real deploy attempt failed in `next build` with a prerender error on `/`.
+Both pages read the session cookie (`getCurrentMembership`) at the top level
+to scope the dashboard per org/role — a request-time read, which Next.js 16's
+Cache Components (enabled in `next.config.ts`) can't fold into a static
+shell. Every render of these two routes is genuinely per-user, so there's no
+static shell worth producing; added `export const instant = false` to both
+(the documented migration path for an existing dynamic route) rather than
+restructuring them around `Suspense`/`use cache: private`, which buys instant
+navigation for content that was never going to be static anyway. Confirmed
+with a clean local `next build` (both routes now listed dynamic, `ƒ`) and the
+full test suite (51/51) before redeploying.
+
 ## 2026-11-24 — M5: the lending pack moved to YAML; a second pack (retail) proves it
 
 Section 8's own test for this milestone is strict: add a second, very

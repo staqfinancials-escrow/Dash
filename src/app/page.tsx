@@ -18,6 +18,10 @@ import styles from "./page.module.css";
 
 const MAX_CHARTS_PER_AREA = 2;
 
+// Every render is per-user (membership-scoped) and reads the session cookie,
+// so this can't be prerendered into a static shell — see DECISIONS.md.
+export const instant = false;
+
 export default async function Home() {
   const membership = isAccountsConfigured() ? await getCurrentMembership() : null;
   const data = await getDashboardData(membership?.orgId ?? null);

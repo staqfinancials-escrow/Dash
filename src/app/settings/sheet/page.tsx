@@ -4,6 +4,9 @@ import { getCurrentMembership } from "@/lib/auth";
 import { getSheetConnection, setGoogleSheetId } from "@/lib/sheet-connections";
 import styles from "./sheet.module.css";
 
+// Reads the session cookie to find the CEO's org — can't be prerendered.
+export const instant = false;
+
 export default async function SheetSettingsPage() {
   if (!isAccountsConfigured()) {
     redirect("/");
